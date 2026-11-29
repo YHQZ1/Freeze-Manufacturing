@@ -1,4 +1,4 @@
-import React from "react";
+import { LOCATION, PHONES, WHATSAPP_URL } from "../data/company";
 
 export default function Footer() {
   return (
@@ -32,10 +32,10 @@ export default function Footer() {
               <ul className="space-y-3 text-sm text-zinc-400">
                 <li>
                   <a
-                    href="#certifications"
+                    href="#products"
                     className="hover:text-white cursor-pointer"
                   >
-                    Certifications
+                    Engine Oils
                   </a>
                 </li>
                 <li>
@@ -43,7 +43,7 @@ export default function Footer() {
                     href="#products"
                     className="hover:text-white cursor-pointer"
                   >
-                    Engine Oils
+                    Bike Oils
                   </a>
                 </li>
                 <li>
@@ -77,9 +77,24 @@ export default function Footer() {
                 Contact
               </h4>
               <ul className="space-y-3 text-sm text-zinc-400">
-                <li className="font-mono">+91 98490 21477</li>
-                <li className="font-mono">+91 78744 90900</li>
-                <li>Hyderabad, India</li>
+                {PHONES.map((phone) => (
+                  <li key={phone.e164} className="font-mono">
+                    <a href={`tel:${phone.e164}`} className="hover:text-white">
+                      {phone.display}
+                    </a>
+                  </li>
+                ))}
+                <li>
+                  <a
+                    href={WHATSAPP_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-white"
+                  >
+                    Chat on WhatsApp
+                  </a>
+                </li>
+                <li>{LOCATION}</li>
               </ul>
             </div>
           </div>
@@ -87,8 +102,8 @@ export default function Footer() {
 
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center pt-8 text-xs text-zinc-600 gap-3">
           <p>
-            © {new Date().getFullYear()} Freeze Manufacturers. All
-            rights reserved.
+            © {new Date().getFullYear()} Freeze Manufacturers. All rights
+            reserved.
           </p>
           <p>Designed for Automotive Fluid Performance.</p>
         </div>

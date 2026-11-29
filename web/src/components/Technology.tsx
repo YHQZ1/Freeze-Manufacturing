@@ -1,5 +1,4 @@
-import React from "react";
-import { SectionLabel } from "../App";
+import SectionLabel from "./SectionLabel";
 
 export default function Technology() {
   return (

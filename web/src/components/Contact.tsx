@@ -1,26 +1,38 @@
-import React, { useState } from "react";
-import { Phone, MapPin, Check, Mail } from "lucide-react";
-import { SectionLabel } from "../App";
+import { useState, type FormEvent } from "react";
+import { Phone, MapPin, Check, Mail, MessageCircle } from "lucide-react";
+import SectionLabel from "./SectionLabel";
+import {
+  EMAIL,
+  LOCATION,
+  PHONES,
+  PRIMARY_PHONE,
+  WHATSAPP_URL,
+} from "../data/company";
+import { COOLANTS, OIL_PRODUCTS } from "../data/products";
+
+const EMPTY_FORM = {
+  name: "",
+  email: "",
+  company: "",
+  phone: "",
+  product: "",
+  message: "",
+  // Honeypot: hidden from people, so only bots fill it in.
+  hp_check: "",
+};
 
 export default function Contact() {
-  const [form, setForm] = useState({
-    name: "",
-    email: "",
-    company: "",
-    phone: "",
-    product: "",
-    message: "",
-  });
-
+  const [form, setForm] = useState(EMPTY_FORM);
   const [sent, setSent] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    setError("");
+    setLoading(true);
 
     try {
-      setLoading(true);
-
       const response = await fetch("/api/contact", {
         method: "POST",
         headers: {
@@ -29,16 +41,25 @@ export default function Contact() {
         body: JSON.stringify(form),
       });
 
-      const data = await response.json();
-
       if (!response.ok) {
-        throw new Error(data.error || "Failed to send inquiry");
+        // The server may not return JSON (for example, on a platform error).
+        const data = (await response.json().catch(() => null)) as {
+          error?: string;
+        } | null;
+
+        // 4xx messages explain what the visitor can fix.
+        setError(
+          response.status < 500 && data?.error
+            ? data.error
+            : "We couldn't send your inquiry.",
+        );
+        return;
       }
 
       setSent(true);
-    } catch (error) {
-      console.error(error);
-      alert("Failed to send inquiry. Please try again.");
+    } catch (err) {
+      console.error(err);
+      setError("We couldn't send your inquiry. Check your connection.");
     } finally {
       setLoading(false);
     }
@@ -63,32 +84,45 @@ export default function Contact() {
 
             <div className="grid sm:grid-cols-2 gap-8">
               {[
-                {
+                ...PHONES.map((phone) => ({
                   icon: <Phone className="w-6 h-6 text-zinc-900" />,
-                  label: "Primary Phone",
-                  value: "+91 98490 21477",
-                },
+                  label: phone.label,
+                  value: (
+                    <a href={`tel:${phone.e164}`} className="hover:underline">
+                      {phone.display}
+                    </a>
+                  ),
+                })),
                 {
-                  icon: <Phone className="w-6 h-6 text-zinc-900" />,
-                  label: "Alternate Phone",
-                  value: "+91 78744 90900",
+                  icon: <MessageCircle className="w-6 h-6 text-zinc-900" />,
+                  label: "WhatsApp",
+                  value: (
+                    <a
+                      href={WHATSAPP_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="hover:underline"
+                    >
+                      Chat with us
+                    </a>
+                  ),
                 },
                 {
                   icon: <MapPin className="w-6 h-6 text-zinc-900" />,
                   label: "Business",
-                  value: "Hyderabad, India",
+                  value: LOCATION,
                 },
                 {
                   icon: <Mail className="w-6 h-6 text-zinc-900" />,
                   label: "Email",
                   value: (
                     <a
-                      href="https://mail.google.com/mail/?view=cm&fs=1&to=info@freeze.net.in"
+                      href={`https://mail.google.com/mail/?view=cm&fs=1&to=${EMAIL}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="hover:underline"
                     >
-                      info@freeze.net.in
+                      {EMAIL}
                     </a>
                   ),
                 },
@@ -114,7 +148,7 @@ export default function Contact() {
 
           <div className="bg-zinc-50 border border-zinc-200 p-8 lg:p-12 shadow-sm">
             {sent ? (
-              <div className="text-center py-16">
+              <div role="status" className="text-center py-16">
                 <div className="w-16 h-16 bg-zinc-900 rounded-full flex items-center justify-center mx-auto mb-6">
                   <Check className="w-8 h-8 text-white" />
                 </div>
@@ -135,11 +169,18 @@ export default function Contact() {
 
                 <div className="grid sm:grid-cols-2 gap-6">
                   <div>
-                    <label className="block text-xs font-bold text-zinc-500 uppercase tracking-widest mb-2">
+                    <label
+                      htmlFor="contact-name"
+                      className="block text-xs font-bold text-zinc-500 uppercase tracking-widest mb-2"
+                    >
                       Your Name *
                     </label>
 
                     <input
+                      id="contact-name"
+                      name="name"
+                      autoComplete="name"
+                      maxLength={100}
                       type="text"
                       required
                       value={form.name}
@@ -151,11 +192,18 @@ export default function Contact() {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-zinc-500 uppercase tracking-widest mb-2">
+                    <label
+                      htmlFor="contact-email"
+                      className="block text-xs font-bold text-zinc-500 uppercase tracking-widest mb-2"
+                    >
                       Email *
                     </label>
 
                     <input
+                      id="contact-email"
+                      name="email"
+                      autoComplete="email"
+                      maxLength={254}
                       type="email"
                       required
                       value={form.email}
@@ -168,11 +216,18 @@ export default function Contact() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-zinc-500 uppercase tracking-widest mb-2">
+                  <label
+                    htmlFor="contact-company"
+                    className="block text-xs font-bold text-zinc-500 uppercase tracking-widest mb-2"
+                  >
                     Company
                   </label>
 
                   <input
+                    id="contact-company"
+                    name="company"
+                    autoComplete="organization"
+                    maxLength={150}
                     type="text"
                     value={form.company}
                     onChange={(e) =>
@@ -183,11 +238,18 @@ export default function Contact() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-zinc-500 uppercase tracking-widest mb-2">
+                  <label
+                    htmlFor="contact-phone"
+                    className="block text-xs font-bold text-zinc-500 uppercase tracking-widest mb-2"
+                  >
                     Phone Number *
                   </label>
 
                   <input
+                    id="contact-phone"
+                    name="phone"
+                    autoComplete="tel"
+                    maxLength={30}
                     type="tel"
                     required
                     value={form.phone}
@@ -199,11 +261,16 @@ export default function Contact() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-zinc-500 uppercase tracking-widest mb-2">
+                  <label
+                    htmlFor="contact-product"
+                    className="block text-xs font-bold text-zinc-500 uppercase tracking-widest mb-2"
+                  >
                     Product Interest
                   </label>
 
                   <select
+                    id="contact-product"
+                    name="product"
                     value={form.product}
                     onChange={(e) =>
                       setForm({ ...form, product: e.target.value })
@@ -211,33 +278,27 @@ export default function Contact() {
                     className="w-full px-4 py-3 bg-white border border-zinc-300 focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900 outline-none text-sm text-zinc-900 cursor-pointer"
                   >
                     <option value="">Select a product</option>
-                    <option value="eco-4t">ECO 4T 20W40</option>
-                    <option value="semi-4t">Semi Synth 4T 20W40</option>
-                    <option value="semi-5w30">Semi Synth 5W30</option>
-                    <option value="synth-5w30">Synth 5W30</option>
-                    <option value="20w40-cf4">20W40 Diesel Oil (CF-4)</option>
-                    <option value="turbo-15w40">
-                      Turbo 15W40 Diesel Oil (CH-4)
-                    </option>
-                    <option value="15w40-ci4">15W40 Diesel Oil (CI-4)</option>
-                    <option value="gear-90">Gear 90 (GL-4)</option>
-                    <option value="gear-140">Gear 140 (GL-4)</option>
-                    <option value="gear-ep-80w90">Gear EP 80W90 (GL-5)</option>
-                    <option value="gear-320">Gear 320 Industrial</option>
-                    <option value="atf-tq">ATF (TQ)</option>
-                    <option value="green">Green Coolant (OAT)</option>
-                    <option value="red">Red / Pink Coolant (HOAT)</option>
-                    <option value="blue">Blue Coolant (IAT)</option>
-                    <option value="all">Multiple / Unsure</option>
+                    {[...OIL_PRODUCTS, ...COOLANTS].map((p) => (
+                      <option key={p.id} value={p.formLabel}>
+                        {p.formLabel}
+                      </option>
+                    ))}
+                    <option value="Multiple / Unsure">Multiple / Unsure</option>
                   </select>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-zinc-500 uppercase tracking-widest mb-2">
+                  <label
+                    htmlFor="contact-message"
+                    className="block text-xs font-bold text-zinc-500 uppercase tracking-widest mb-2"
+                  >
                     Message
                   </label>
 
                   <textarea
+                    id="contact-message"
+                    name="message"
+                    maxLength={3000}
                     rows={4}
                     value={form.message}
                     onChange={(e) =>
@@ -247,6 +308,37 @@ export default function Contact() {
                     className="w-full px-4 py-3 bg-white border border-zinc-300 focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900 outline-none text-sm text-zinc-900 resize-y"
                   />
                 </div>
+
+                <div className="hidden" aria-hidden="true">
+                  <label htmlFor="contact-hp-check">Leave this empty</label>
+                  <input
+                    id="contact-hp-check"
+                    name="hp_check"
+                    type="text"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={form.hp_check}
+                    onChange={(e) =>
+                      setForm({ ...form, hp_check: e.target.value })
+                    }
+                  />
+                </div>
+
+                {error && (
+                  <p
+                    role="alert"
+                    className="border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800"
+                  >
+                    {error} You can also call us on{" "}
+                    <a
+                      href={`tel:${PRIMARY_PHONE.e164}`}
+                      className="font-semibold underline whitespace-nowrap"
+                    >
+                      {PRIMARY_PHONE.display}
+                    </a>
+                    .
+                  </p>
+                )}
 
                 <button
                   type="submit"

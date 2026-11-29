@@ -1,6 +1,6 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { ChevronDown } from "lucide-react";
-import { SectionLabel } from "../App";
+import SectionLabel from "./SectionLabel";
 
 const FAQS = [
   {
@@ -26,7 +26,7 @@ const FAQS = [
 ];
 
 export default function FAQ() {
-  const [open, setOpen] = useState(null);
+  const [open, setOpen] = useState<number | null>(null);
 
   return (
     <section

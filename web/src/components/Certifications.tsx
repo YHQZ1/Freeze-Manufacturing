@@ -1,6 +1,5 @@
-import React from "react";
 import { Award, ExternalLink, FileCheck2 } from "lucide-react";
-import { SectionLabel } from "../App";
+import SectionLabel from "./SectionLabel";
 
 const CERTIFICATES = [
   {

@@ -1,11 +1,14 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Check } from "lucide-react";
+import type { Product } from "../data/products";
 
-export default function ProductCard({ product }) {
-  const tabs = [
+type Tab = "features" | "specs" | "sizes";
+
+export default function ProductCard({ product }: { product: Product }) {
+  const tabs: Tab[] = [
     "features",
-    ...(product.specs ? ["specs"] : []),
-    ...(product.sizes ? ["sizes"] : []),
+    ...(product.specs ? (["specs"] as const) : []),
+    ...(product.sizes ? (["sizes"] as const) : []),
   ];
 
   const [tab, setTab] = useState(tabs[0]);

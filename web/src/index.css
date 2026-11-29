@@ -1,16 +1,8 @@
-@import url("https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap");
-
 @import "tailwindcss";
 
 :root {
   --ink: #0a0a0a;
-  --paper: #f2f1ed;
-  --steel: #8a8a82;
-  --rule: #d8d7d2;
-  --surface: #eceae5;
   --red: #b92b27;
-  --green: #1a5c32;
-  --blue: #163558;
 }
 
 *,
@@ -24,70 +16,8 @@ html {
 }
 
 body {
-  font-family: "IBM Plex Sans", sans-serif;
-  background: var(--paper);
-  color: var(--ink);
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
-}
-
-.font-display {
-  font-family: "Bebas Neue", sans-serif;
-  letter-spacing: 0.02em;
-}
-.font-mono {
-  font-family: "IBM Plex Mono", monospace;
-}
-
-@keyframes pageIn {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-.page-enter {
-  animation: pageIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.reveal {
-  opacity: 0;
-  transform: translateY(18px);
-  transition:
-    opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.reveal.in {
-  opacity: 1;
-  transform: none;
-}
-.reveal.d1 {
-  transition-delay: 0.06s;
-}
-.reveal.d2 {
-  transition-delay: 0.12s;
-}
-.reveal.d3 {
-  transition-delay: 0.18s;
-}
-.reveal.d4 {
-  transition-delay: 0.24s;
-}
-
-.hero-1 {
-  animation: pageIn 0.5s 0.05s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-.hero-2 {
-  animation: pageIn 0.5s 0.12s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-.hero-3 {
-  animation: pageIn 0.5s 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-.hero-4 {
-  animation: pageIn 0.5s 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 ::-webkit-scrollbar {

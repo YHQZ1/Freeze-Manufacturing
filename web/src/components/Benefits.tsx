@@ -1,6 +1,5 @@
-import React from "react";
 import { Thermometer, ShieldCheck, Droplets, Settings } from "lucide-react";
-import { SectionLabel } from "../App";
+import SectionLabel from "./SectionLabel";
 
 const CATEGORY_MATRIX = [
   {

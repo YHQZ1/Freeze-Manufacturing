@@ -1,4 +1,3 @@
-import React from "react";
 import { Car, Cog, Droplets, Gauge, ShieldCheck } from "lucide-react";
 
 const SYSTEMS = [
